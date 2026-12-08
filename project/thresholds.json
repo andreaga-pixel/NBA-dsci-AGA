@@ -7,7 +7,7 @@
     "starter_share",
     "prior_injuries_season",
     "is_playoffs",
-    "edad"
+    "age"
   ],
   "red_threshold": 0.7587768141429037,
   "amber_threshold": 0.6307383109556977,
