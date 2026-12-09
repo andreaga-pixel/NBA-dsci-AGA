@@ -24,6 +24,16 @@
     "model__max_leaf_nodes": 13,
     "model__min_samples_leaf": 30
   },
+  "typical_values": {
+    "load_14d": 125.0,
+    "minutes_last_game": 23.0,
+    "days_since_last_game": 2.0,
+    "back_to_back": 0.0,
+    "starter_share": 0.8,
+    "prior_injuries_season": 0.0,
+    "is_playoffs": 0.0,
+    "age": 26.303
+  },
   "cv_score": {
     "metric": "PR-AUC",
     "mean": 0.0409,
