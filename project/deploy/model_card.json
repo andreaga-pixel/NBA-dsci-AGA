@@ -38,10 +38,10 @@
     "alerts_todays_rule": 0.258,
     "recall_todays_rule": 0.273
   },
-  "threshold": 0,
+  "threshold": 0.021,
   "positive": "1",
-  "red_threshold": 0,
-  "amber_threshold": 0,
+  "red_threshold": 0.053,
+  "amber_threshold": 0.021,
   "colors": {
     "Rojo": "Limitar minutos o descanso, sujeto a evaluación médica",
     "Amarillo": "Revisión médica y vigilar los minutos",
