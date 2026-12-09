@@ -102,7 +102,8 @@ def check(requests):
     unknown = sorted(set(requests["person_id"]) - set(PLAYERS))
     if unknown:
         raise ValueError(f"jugadores desconocidos (person_id): {unknown}")
-    dates = pd.to_datetime(requests["game_date"], errors="coerce")
+    
+    dates = pd.to_datetime(requests["game_date"], format="%Y-%m-%d", errors="coerce")  #solo AAAA-MM-DD: 12/03/2026 podría ser 3 de diciembre
     if dates.isna().any():
         raise ValueError("game_date tiene que ser una fecha con formato AAAA-MM-DD")
 
@@ -144,7 +145,8 @@ def predict(requests):
 def team_requests(team, game_date, is_playoffs=False):
     if team not in TEAMS:
         raise ValueError(f"equipo desconocido: {team}")
-    day = pd.Timestamp(game_date).normalize()
+        
+    day = pd.to_datetime(game_date, format="%Y-%m-%d")  #solo AAAA-MM-DD, como en check()
     team_past = HISTORY[(HISTORY["player_team_name"] == team) & (HISTORY["game_date"] < day)]
     if team_past.empty:
         raise ValueError(f"no hay partidos de {team} antes de {day.date()}")
