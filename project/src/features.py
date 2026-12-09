@@ -132,3 +132,77 @@ def build_model_table(history):
     model_data = df.loc[df["at_risk"], columns].copy()
     model_data[TARGET] = model_data[TARGET].astype(int)
     return model_data
+
+
+
+#TEMPORADA DE UNA FECHA
+#Si el mes es octubre o posterior, la temporada empieza ese año; si no, empezó el año anterior
+#(por ejemplo, un partido de marzo de 2026 es de la temporada 2025-26, que empieza en 2025)
+def season_of(day):
+    return day.year if day.month >= 10 else day.year - 1
+
+
+#FEATURES DE UN PARTIDO QUE TODAVÍA NO SE HA JUGADO (lo que usa el despliegue la víspera)
+#requests es una tabla con una fila por petición: person_id, game_date (fecha del partido) e is_playoffs (0 o 1)
+#Devuelve una fila por petición con las 8 features y la columna out_of_scope:
+#vacía si el modelo puede evaluar al jugador, o con el motivo por el que no puede
+def next_game_rows(history, requests):
+    rows = []
+    for _, request in requests.reset_index(drop=True).iterrows():
+
+        #PRIMERO: el historial hasta la víspera
+        #game_date < game_day deja fuera el propio día del partido y todo lo posterior (no uso el futuro)
+        game_day = pd.Timestamp(request["game_date"]).normalize()
+        past = history[history["game_date"] < game_day]
+        player_past = past[past["person_id"] == request["person_id"]]
+        #Si el jugador no tiene ningún partido anterior, no puedo calcular nada: devuelvo un error claro
+        if player_past.empty:
+            raise ValueError(f"no hay partidos anteriores del jugador {request['person_id']}")
+
+        #SEGUNDO: creo una fila para el partido que todavía no se ha jugado
+        #Su nombre y su equipo los copio de su último partido
+        last = player_past.sort_values("game_date").iloc[-1]
+        team = last["player_team_name"]
+        new_row = {
+            "person_id": request["person_id"],
+            "first_name": last["first_name"],
+            "last_name": last["last_name"],
+            "game_id": -1,                     #el partido todavía no tiene id: uso -1 para encontrarlo después
+            "game_date": game_day,
+            "game_type": "Playoffs" if int(request["is_playoffs"]) == 1 else "Regular Season",
+            "season_start": season_of(game_day),
+            "comments_available": True,
+            "player_team_name": team,
+            "num_minutes": np.nan,             #los minutos, la titularidad y el motivo quedan vacíos:
+            "starting_position": np.nan,       #nadie los sabe todavía
+            "absence_reason": np.nan,
+            #la edad: la de su último partido más los días que han pasado desde entonces
+            "age": last["age"] + (game_day - last["game_date"].normalize()).days / 365.25,
+        }
+
+        #TERCERO: le aplico las MISMAS funciones que en el entrenamiento
+        #Solo necesito sus partidos y los de su equipo (para saber cuál fue el último partido del equipo),
+        #así no recalculo el historial de toda la liga en cada petición
+        context = past[(past["person_id"] == request["person_id"]) | (past["player_team_name"] == team)]
+        one = add_features(add_target(pd.concat([context, pd.DataFrame([new_row])], ignore_index=True)))
+        #me quedo con la fila del partido nuevo (la del game_id -1)
+        game = one[(one["person_id"] == request["person_id"]) & (one["game_id"] == -1)].iloc[0]
+
+        #CUARTO: ¿está dentro del alcance del modelo? Son las mismas condiciones que "en riesgo"
+        #Si no se cumple alguna, no doy color y explico por qué (decisión B4)
+        if game["prev_status"] == "injury":
+            reason = "Vuelve de una lesión: decide el cuerpo médico"
+        elif not game["same_season"]:
+            reason = "Primer partido de la temporada: el modelo no tiene historial de esta temporada"
+        elif not game["played_prev_game"]:
+            reason = "No jugó su último partido: el modelo solo evalúa a jugadores que vienen de jugar"
+        elif not game["played_team_prev_game"]:
+            reason = "No jugó el último partido de su equipo: faltan partidos en su historial"
+        else:
+            reason = ""   #dentro del alcance: el modelo puede evaluarlo
+
+        #QUINTO: guardo las 8 features y el motivo, y paso a la siguiente petición
+        rows.append({**{f: game[f] for f in FEATURES}, "out_of_scope": reason,
+                    "player": f"{last['first_name']} {last['last_name']}", "team": team})
+
+    return pd.DataFrame(rows)

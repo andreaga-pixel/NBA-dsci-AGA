@@ -1,0 +1,21 @@
+person_id,player,game_date,is_playoffs,color,probability,reasons
+1627759,Jaylen Brown (Celtics),2026-03-12,False,Rojo,0.107,Jugó 14 minutos en el último partido (lo normal: 23) · Lleva 186 minutos en los últimos 14 días (lo normal: 125) · Lleva 5 lesiones esta temporada
+1629674,Neemias Queta (Celtics),2026-04-12,False,Rojo,0.072,Jugó 13 minutos en el último partido (lo normal: 23) · Lleva 186 minutos en los últimos 14 días (lo normal: 125) · Titular en el 100% de sus 10 últimos partidos (lo normal: 80%)
+1626157,Karl-Anthony Towns (Knicks),2025-04-06,False,Rojo,0.065,Lleva 6 lesiones esta temporada · Tiene 29 años (lo normal: 26) · Titular en el 100% de sus 10 últimos partidos (lo normal: 80%)
+202710,Jimmy Butler (Warriors),2025-05-06,True,Verde,0.001,
+1631246,Vince Williams Jr. (Grizzlies),2025-11-24,False,Verde,0.008,
+1629731,Dean Wade (Cavaliers),2025-01-05,False,Verde,0.007,
+1641717,Cason Wallace (Thunder),2025-12-29,False,Verde,0.009,
+1628991,Jaren Jackson Jr. (Grizzlies),2026-01-18,False,Verde,0.009,
+1642367,Jonathan Mogbo (Raptors),2025-03-24,False,Verde,0.006,
+1629013,Landry Shamet (Knicks),2025-02-23,False,Verde,0.007,
+1631243,Mouhamed Gueye (Hawks),2025-12-18,False,Verde,0.006,
+1641713,GG Jackson (Grizzlies),2026-01-28,False,Verde,0.008,
+1628989,Kevin Huerter (Pistons),2026-03-19,False,Verde,0.014,
+1630169,Tyrese Haliburton (Pacers),2024-11-18,False,Verde,0.009,
+202066,Garrett Temple (Raptors),2025-12-15,False,Verde,0.005,
+201566,Russell Westbrook (Kings),2026-02-07,False,Verde,0.007,
+1630573,Sam Hauser (Celtics),2026-03-12,False,Amarillo,0.024,Lleva 2 lesiones esta temporada
+203935,Marcus Smart (Lakers),2025-11-18,False,Sin evaluar,,Vuelve de una lesión: decide el cuerpo médico
+1631128,Christian Braun (Nuggets),2024-10-24,False,Sin evaluar,,Primer partido de la temporada: el modelo no tiene historial de esta temporada
+1641854,Craig Porter Jr. (Cavaliers),2025-01-24,False,Sin evaluar,,No jugó su último partido: el modelo solo evalúa a jugadores que vienen de jugar

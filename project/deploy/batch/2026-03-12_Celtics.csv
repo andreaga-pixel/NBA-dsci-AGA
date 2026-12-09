@@ -1,0 +1,13 @@
+person_id,player,game_date,is_playoffs,color,probability,reasons
+1627759,Jaylen Brown (Celtics),2026-03-12,False,Rojo,0.107,Jugó 14 minutos en el último partido (lo normal: 23) · Lleva 186 minutos en los últimos 14 días (lo normal: 125) · Lleva 5 lesiones esta temporada
+1628369,Jayson Tatum (Celtics),2026-03-12,False,Verde,0.006,
+1628401,Derrick White (Celtics),2026-03-12,False,Verde,0.01,
+1629674,Neemias Queta (Celtics),2026-03-12,False,Verde,0.01,
+1630568,Luka Garza (Celtics),2026-03-12,False,Verde,0.005,
+1630573,Sam Hauser (Celtics),2026-03-12,False,Amarillo,0.024,Lleva 2 lesiones esta temporada
+1631199,Ron Harper Jr. (Celtics),2026-03-12,False,Verde,0.006,
+1631248,Baylor Scheierman (Celtics),2026-03-12,False,Verde,0.008,
+1641775,Jordan Walsh (Celtics),2026-03-12,False,Verde,0.008,
+1642864,Hugo Gonzalez (Celtics),2026-03-12,False,Verde,0.017,
+1642873,Amari Williams (Celtics),2026-03-12,False,Verde,0.002,
+1642917,Max Shulga (Celtics),2026-03-12,False,Verde,0.0,
