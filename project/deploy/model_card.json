@@ -1,0 +1,62 @@
+{
+  "name": "nba-injury-traffic-light",
+  "what": "Gradient boosting calibrado (isotónico) que estima, la víspera, la probabilidad de lesión nueva de un jugador en su próximo partido",
+  "created": "2026-12-09",
+  "trained_on": "2015-10-28 a 2024-06-17 (temporadas 2015-16 a 2023-24, sin la 2021-22)",
+  "prediction_moment": "La víspera del partido, después de los partidos de ese día",
+  "split": {
+    "cross_validation": "6 bloques por temporada (2017-18 a 2023-24, sin la 2021-22): cada uno entrena con las temporadas anteriores",
+    "calibration": "Isotónica, aprendida en cada bloque con la temporada siguiente a la de entrenamiento",
+    "test": "2024-25 y 2025-26, usado una sola vez"
+  },
+  "inputs": [
+    "load_14d",
+    "minutes_last_game",
+    "days_since_last_game",
+    "back_to_back",
+    "starter_share",
+    "prior_injuries_season",
+    "is_playoffs",
+    "age"
+  ],
+  "settings": {
+    "model__learning_rate": 0.18631003721334807,
+    "model__max_leaf_nodes": 13,
+    "model__min_samples_leaf": 30
+  },
+  "cv_score": {
+    "metric": "PR-AUC",
+    "mean": 0.0409,
+    "std": 0.0111
+  },
+  "test_score": {
+    "injury_rate": 0.0164,
+    "pr_auc_model": 0.0635,
+    "pr_auc_project_model": 0.0583,
+    "alerts_model": 0.09,
+    "recall_model": 0.369,
+    "alerts_todays_rule": 0.258,
+    "recall_todays_rule": 0.273
+  },
+  "threshold": 0.020999999999999998,
+  "positive": "1",
+  "red_threshold": 0.053000000000000005,
+  "amber_threshold": 0.020999999999999998,
+  "colors": {
+    "Rojo": "Limitar minutos o descanso, sujeto a evaluación médica",
+    "Amarillo": "Revisión médica y vigilar los minutos",
+    "Verde": "Jugar con normalidad"
+  },
+  "limits": [
+    "No sustituye la evaluación del cuerpo médico: estima un riesgo, no hace un diagnóstico",
+    "Casi nunca avisa de la primera lesión de la temporada de un jugador ni de las lesiones en playoffs",
+    "En el test subestima el riesgo (1,04 % de media frente a un 1,64 % real): hay que recalibrar cada temporada"
+  ],
+  "versions": {
+    "python": "3.14.0",
+    "scikit-learn": "1.9.1",
+    "pandas": "3.0.1",
+    "numpy": "2.4.3",
+    "joblib": "1.6.0"
+  }
+}
