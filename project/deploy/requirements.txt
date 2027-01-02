@@ -1,0 +1,11 @@
+# Versiones fijadas para el despliegue (Python 3.14).
+# Las cuatro primeras son las del entrenamiento (model_card.json): con otras, el modelo podría predecir distinto.
+scikit-learn==1.9.1
+pandas==3.0.1
+numpy==2.4.3
+joblib==1.6.0
+pyarrow==26.0.1
+fastapi==0.170.9
+uvicorn==0.55.0
+httpx==0.29.0
+streamlit==1.69.0

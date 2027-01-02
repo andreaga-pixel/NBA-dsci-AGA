@@ -6,12 +6,18 @@ Necesita la API encendida. Desde esta carpeta (project/deploy), en dos terminale
                    uvicorn api:app
     PowerShell 2:  $env:PROJECT_API_KEY="una-clave-larga-y-aleatoria"
                    streamlit run app.py
+
+En Streamlit Community Cloud solo se puede arrancar la app. Por eso, si START_API vale "1", la propia app
+enciende la API en el mismo servidor. Las claves se escriben en los "Secrets" de la plataforma.
 """
 #La app no carga el modelo ni calcula nada: pregunta a la API y pinta la respuesta.
 #Así enseña siempre lo mismo que la API y el batch.
 
 import base64
 import os
+import secrets
+import threading
+import time
 from datetime import date
 from html import escape
 
@@ -20,6 +26,8 @@ import streamlit as st
 
 API_URL = os.environ.get("PROJECT_API_URL", "http://127.0.0.1:8000")
 API_KEY = os.environ.get("PROJECT_API_KEY", "")  #la clave nunca va escrita en el código
+APP_PASSWORD = os.environ.get("APP_PASSWORD", "")    #código para entrar en la app (solo en la versión publicada)
+START_API = os.environ.get("START_API") == "1"       #"1" solo en la nube: la app enciende también la API
 
 #Cada color lleva también un icono y su nombre, para quien no distingue los colores
 STYLE = {
@@ -81,6 +89,37 @@ def call_api(method, path, body=None):
         detail = answer.json().get("detail")
         return None, f"La petición no es válida: {detail if isinstance(detail, str) else 'revisa el equipo y la fecha'}."
     return None, f"El servicio ha fallado (error {answer.status_code})."
+
+
+#En la nube: enciende la API una sola vez, aunque entren varias personas (cache_resource la comparte)
+#Solo escucha dentro del servidor (127.0.0.1), así que desde internet no se puede llamar
+@st.cache_resource(show_spinner="Encendiendo el servicio...")
+def start_api():
+    import uvicorn
+
+    import api
+
+    server = uvicorn.Server(uvicorn.Config(api.app, host="127.0.0.1", port=8000, log_level="warning"))
+    threading.Thread(target=server.run, daemon=True).start()
+    for _ in range(100):  #espero como mucho 10 segundos a que esté lista
+        if server.started:
+            break
+        time.sleep(0.1)
+    return server
+
+
+#Si hay un código de acceso configurado, no enseña nada hasta que se escribe bien
+def check_password():
+    if not APP_PASSWORD or st.session_state.get("allowed"):
+        return
+    with st.form("acceso"):
+        typed = st.text_input("Código de acceso", type="password")
+        if st.form_submit_button("Entrar", type="primary"):
+            if secrets.compare_digest(typed.encode(), APP_PASSWORD.encode()):
+                st.session_state["allowed"] = True
+                st.rerun()
+            st.error("El código no es correcto.")
+    st.stop()
 
 
 #SEGUNDO: las piezas de la pantalla
@@ -166,6 +205,12 @@ st.html(CSS)
 st.html('<div class="hero"><h1>Semáforo de riesgo de lesión</h1>'
         '<div class="muted">Prioriza la revisión de la plantilla la víspera del partido</div></div>')
 
+if START_API and not APP_PASSWORD:  #publicada sin código: mejor no enseñar nada que dejarla abierta a cualquiera
+    st.error("Falta configurar APP_PASSWORD en los Secrets de la plataforma.")
+    st.stop()
+check_password()
+if START_API:
+    start_api()
 info, problem = call_api("GET", "/info")
 if problem:
     st.error(problem)
