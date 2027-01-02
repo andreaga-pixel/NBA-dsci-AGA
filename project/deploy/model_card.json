@@ -1,7 +1,7 @@
 {
   "name": "nba-injury-traffic-light",
   "what": "Gradient boosting calibrado (isotónico) que estima, la víspera, la probabilidad de lesión nueva de un jugador en su próximo partido",
-  "created": "2026-12-09",
+  "created": "2027-01-02",
   "trained_on": "2015-10-28 a 2024-06-17 (temporadas 2015-16 a 2023-24, sin la 2021-22)",
   "prediction_moment": "La víspera del partido, después de los partidos de ese día",
   "split": {
