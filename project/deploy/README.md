@@ -2,7 +2,11 @@
 
 ## 0. Resumen
 
-
+- **Quién lo usa:** el responsable de rendimiento, para decidir a qué jugadores revisar antes de cada partido.
+- **Cómo:** un batch calcula la plantilla la víspera y una app, conectada a una API, permite consultarla. Las tres vías dan la misma respuesta que el notebook.
+- **Cada cuánto:** una vez por partido, por la noche, y siempre que alguien quiera consultarlo.
+- **Cuánto cuesta:** unos 3,31 € al mes en Google Cloud, apagándose cuando nadie lo usa.
+- **Su mayor límite:** es una ayuda, no un diagnóstico. En el test avisó del 37 % de las lesiones; el resto llegaron en verde.
 
 ## 1. Quién lo usa, cuándo y por qué vía
 
@@ -192,6 +196,46 @@ Son precios de tarifa (Google Cloud, 2026; Microsoft, 2026), a 0,938 € por dó
 **El coste frente al valor de la decisión.** Una lesión supone de media 2 partidos perdidos (`project-model.ipynb`, apartado 7). Jordan Walsh, uno de los sueldos bajos de los Celtics, cobraba 2.221.677 $ en 2025-26 (Spotrac, 2026): unos 54.000 $ por esos dos partidos. Un año con el presupuesto elegido cuesta unos 40 € (3,31 € × 12).
 
 **Lo que este cálculo no demuestra.** El sueldo se paga igual, así que no es un ahorro: mide el valor de tener al jugador disponible. Tampoco está probado que los avisos eviten lesiones; eso lo mediría la prueba piloto (apartado 8). El coste principal no es la nube, sino el tiempo del cuerpo médico: en el test, de cada 100 avisos amarillos solo unos 6 acabaron en lesión.
+
+## 7. La arquitectura, actualizada
+
+```mermaid
+flowchart LR
+    A["Kaggle<br/>CSV de la NBA"] --> B["02-limpieza.ipynb"]
+    B --> C["nba_load.parquet<br/>historial"]
+    C --> D["Notebooks<br/>entrenar y evaluar"]
+    D --> E["model.joblib<br/>model_card.json"]
+    C --> F["serving.py<br/>predict()"]
+    E --> F
+    F --> G["Batch<br/>un CSV por partido"]
+    F --> H["API<br/>con clave"]
+    H --> I["App<br/>Streamlit Cloud"]
+    G --> J(("Responsable de<br/>rendimiento"))
+    I --> J
+    K["Descarga diaria<br/>automática"] -.-> C
+    L["Programador<br/>nocturno"] -.-> G
+    G -.-> M["Panel de<br/>Power BI"]
+    classDef plan stroke-dasharray: 5 5
+    class K,L,M plan
+```
+
+**Línea continua: ya existe. Línea discontinua: planeado.** Hoy la descarga, la limpieza y el batch se ejecutan a mano. Frente al brief, hay dos cambios: el modelo sustituye al semáforo por reglas, y la API une la app con el modelo.
+
+## 8. Límites y lo que debe saber el cuerpo técnico
+
+**Cuándo no fiarse del color:**
+
+- **Sin lesiones previas en la temporada.** Solo avisa del 7 % de esas lesiones.
+- **En playoffs.** Casi nunca avisa, aunque el jugador llegue muy cargado.
+- **Un verde no es "sin riesgo".** El 63 % de las lesiones del test llegaron en verde. Influyen factores que estos datos no recogen, como el estado físico, el descanso o los golpes.
+- **Un rojo no es una lesión segura.** Unos 84 de cada 100 rojos no se lesionaron.
+- **En una temporada nueva.** En el test el modelo se quedó corto: 1,04 % de riesgo medio frente a un 1,64 % real. Hay que recalibrarlo cada temporada.
+
+**Si el servicio no funciona**, se usa el último archivo del batch, comprobando su fecha. Si no lo hay, decide el cuerpo médico como hasta ahora. Que falte un color nunca significa verde.
+
+**Prueba piloto antes de usarlo.** Durante unos meses, el semáforo se calcularía sin enseñarlo a quien decide los minutos. Después se compararían los avisos con las lesiones reales. Solo si funciona se probaría con decisiones reales, para medir si evita lesiones.
+
+**Qué habría que vigilar:** el porcentaje de avisos (en el test, el 9 %), el riesgo medio frente a las lesiones reales, los aciertos por grupo y los huecos en los datos, como el de la temporada 2021-22.
 
 ## 9. Referencias
 
