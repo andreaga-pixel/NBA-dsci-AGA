@@ -82,6 +82,19 @@ def health():
     return {"status": "ok", "model": serving.CARD["name"], "task": serving.TASK}
 
 
+@app.get("/info", dependencies=[Depends(require_key)])
+def info() -> dict[str, Any]:
+    """Lo que necesita la app para pintar la pantalla: equipos, umbrales, qué hacer con cada color y límites."""
+    return {
+        "teams": serving.TEAMS,
+        "amber_threshold": serving.CARD["amber_threshold"],
+        "red_threshold": serving.CARD["red_threshold"],
+        "colors": serving.CARD["colors"],
+        "limits": serving.CARD["limits"],
+        "data_until": str(serving.HISTORY["game_date"].max().date()),
+    }
+
+
 @app.post("/predict", dependencies=[Depends(require_key)])
 def predict_one(request: Request) -> dict[str, Any]:
     """Un jugador para un partido."""
