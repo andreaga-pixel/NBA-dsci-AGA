@@ -163,6 +163,36 @@ python -m pytest tests -q
 
 **Quién entra y qué se registra.** En local, el registro de la API guarda la dirección, la ruta y el código de respuesta, pero no el jugador consultado. En producción, cada persona tendría su usuario y quedaría constancia de quién consulta qué.
 
+## 6. Nube y coste
+
+La demostración está publicada en https://semaforo-lesiones-nba.streamlit.app/, protegida con un código de acceso. Para un club real comparo dos proveedores con centros de datos en España.
+
+**Cómo lo he calculado.**
+
+1. **Medir.** Ejecuté el batch de los Celtics: 3 segundos y 563 MB de memoria. Por eso elijo una máquina de 1 vCPU y 2 GiB, con margen.
+2. **Suponer el uso.** La app se usa 1 hora al día y el batch trabaja 10 minutos cada noche, incluida la actualización de los datos, que está planeada.
+3. **Pasarlo a segundos**, porque la nube cobra así. En 30 días: 108.000 segundos de app y 18.000 de batch.
+4. **Multiplicar por la tarifa.** Por ejemplo, la app en Google: 108.000 × 1 vCPU × 0,000024 $ + 108.000 × 2 GiB × 0,0000025 $ = 3,13 $, es decir, 2,94 €.
+5. **Contrastar** el resultado con la calculadora oficial de Azure.
+
+| Vía | Google Cloud (Madrid) | Microsoft Azure (España) |
+|---|---|---|
+| Batch | Cloud Run jobs: 0,37 € | Container Apps jobs: 0,71 € |
+| API y app, en un solo servicio | Cloud Run: 2,94 € | Container Apps: 4,25 € |
+| **Presupuesto al mes** | **3,31 €** | **4,96 €** |
+
+**Este presupuesto es con el servicio apagado cuando nadie lo usa.** Como referencia, tenerlo siempre encendido costaría 20,78 € al mes en Google y 32,93 € en Azure.
+
+Son precios de tarifa (Google Cloud, 2026; Microsoft, 2026), a 0,938 € por dólar y sin impuestos, almacenamiento ni registros. No descuentan el uso gratuito mensual: al hacerlo, la calculadora de Azure da 0 € (Microsoft, 2027).
+
+**Mi decisión: Google Cloud, apagándose cuando nadie lo usa.** Es la opción más barata y basta para consultar el semáforo antes de cada partido. A cambio, la primera consulta tarda más en abrir. Tenerlo siempre encendido cuesta unas seis veces más, y no lo veo justificado: en una lesión influyen muchos factores que estos datos no recogen, y en el test el 63 % de las lesiones llegaron con el jugador en verde.
+
+**Cada club puede decidir otra cosa.** Depende de cuánto valore esta información y de cuánto la consulte. Uno que la use a todas horas podría preferir pagar más para que abra al momento. El cambio es solo de configuración: no afecta al modelo ni a los resultados.
+
+**El coste frente al valor de la decisión.** Una lesión supone de media 2 partidos perdidos (`project-model.ipynb`, apartado 7). Jordan Walsh, uno de los sueldos bajos de los Celtics, cobraba 2.221.677 $ en 2025-26 (Spotrac, 2026): unos 54.000 $ por esos dos partidos. Un año con el presupuesto elegido cuesta unos 40 € (3,31 € × 12).
+
+**Lo que este cálculo no demuestra.** El sueldo se paga igual, así que no es un ahorro: mide el valor de tener al jugador disponible. Tampoco está probado que los avisos eviten lesiones; eso lo mediría la prueba piloto (apartado 8). El coste principal no es la nube, sino el tiempo del cuerpo médico: en el test, de cada 100 avisos amarillos solo unos 6 acabaron en lesión.
+
 ## 9. Referencias
 
 European Parliament and Council (2016) *Regulation (EU) 2016/679 (General Data Protection Regulation)*. Available at: https://gdpr-info.eu/ (Accessed: 2 January 2027).
@@ -176,3 +206,11 @@ scikit-learn developers (2026) *Model persistence*. Available at: https://scikit
 Streamlit (2026) *Status and limitations of Community Cloud*. Available at: https://docs.streamlit.io/deploy/streamlit-community-cloud/status (Accessed: 2 January 2027).
 
 U.S. Department of Health and Human Services (no date) *Employers and health information in the workplace*. Available at: https://www.hhs.gov/guidance/document/employers-and-health-information-workplace (Accessed: 2 January 2027).
+
+Google Cloud (2026) *Cloud Run pricing*. Available at: https://cloud.google.com/run/pricing (Accessed: 2 January 2027).
+
+Microsoft (2026) *Azure retail prices: Azure Container Apps*. Available at: https://prices.azure.com/api/retail/prices (Accessed: 2 January 2027).
+
+Microsoft (2027) *Azure pricing calculator*. Available at: https://azure.microsoft.com/en-us/pricing/calculator/ (Accessed: 2 January 2027).
+
+Spotrac (2026) *Boston Celtics 2025-26 financial summary*. Available at: https://spotrac.com/nba/boston-celtics/overview/_/year/2025/sort/cap_total (Accessed: 2 January 2027).
