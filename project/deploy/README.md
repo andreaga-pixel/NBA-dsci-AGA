@@ -63,7 +63,7 @@ La respuesta repite también los tres campos de la petición. Para una plantilla
 | Archivo | Qué es |
 |---|---|
 | `../model.joblib` | El modelo elegido y guardado por `project-evaluation.ipynb` (apartado 6) |
-| `../data/nba_load.parquet` | El historial de partidos con el que se calculan las features |
+|`../data/nba_load.parquet` | El historial de partidos con el que se calculan las features (datos de Moore, 2026) |
 | `../src/features.py` y `../src/explain.py` | Calculan las features y escriben los motivos de cada aviso |
 | `model_card.json` | La ficha del modelo: inputs, resultados, umbrales, límites y versiones |
 | `serving.py` | El contrato, la función `predict()` que usan todas las vías y el batch |
@@ -134,3 +134,45 @@ python -m pip install pytest
 python -m pytest tests -q
 16 passed
 ```
+
+## 5. Seguridad y protección de datos
+
+| Riesgo | Qué podría pasar en este proyecto | Qué hace el despliegue |
+|---|---|---|
+| **Petición incorrecta** | Una fecha mal leída daría el color de otro partido | La API comprueba jugador, fecha y tipos, y rechaza con un 422 que explica el error (apartado 4) |
+| **Acceso no autorizado** | Alguien ajeno al cuerpo técnico vería el riesgo de cada jugador | La API pide una clave (401) y la app publicada, un código. **Pendiente:** usuarios individuales y límite de intentos |
+| **Una clave en el código** | El repositorio es público: cualquiera podría usarla | Las claves están en variables de entorno y en los *Secrets* de la plataforma. `.gitignore` excluye ese archivo |
+| **Petición enorme** | Bloquearía el servicio la víspera de un partido | Máximo de 500 jugadores por llamada en `/predict/batch` |
+| **Modelo manipulado** | Abrir un archivo `joblib` alterado puede ejecutar código malicioso (scikit-learn developers, 2026) | Solo se carga el `model.joblib` del propio repositorio. **Pendiente:** comprobar su huella (hash) al arrancar |
+| **Cambio de versiones** | scikit-learn no admite cargar modelos de otra versión: el resultado podría cambiar (scikit-learn developers, 2026) | `requirements.txt` fija las versiones y `serving.py` avisa si no coinciden |
+| **Datos personales** | Nombres unidos a lesiones y a un riesgo estimado: podrían usarse en contratos o traspasos | Solo datos públicos. El modelo no usa el nombre ni el identificador. La app recuerda que no es un diagnóstico |
+
+**Qué datos personales hay.** El proyecto no usa historiales médicos de ningún club. Aun así, las ausencias por lesión y el riesgo estimado hablan de la salud de personas identificadas. Por prudencia, los trato como datos de salud, una categoría con protección especial (European Parliment and Council, 2016, arts. 4.15 y 9).
+
+**Qué norma se aplica.** Los datos son de una liga de Estados Unidos, pero lo que cuenta es dónde está quien los trata. AGA Analytics tiene su sede en España (supuesto del proyecto), así que se aplica el Reglamento General de Protección de Datos, sea cual sea la nacionalidad o la residencia de los jugadores (European Parliament and Council, 2016, art. 3 y considerando 14). Antes de trabajar con datos reales de un club habría que:
+
+- tener una base legal y una excepción válida para usar datos de salud (arts. 6 y 9);
+- valorar una evaluación de impacto, que la norma exige cuando estos datos se tratan a gran escala (art. 35);
+- usar los datos solo para cuidar al jugador y fijar cuándo se borran (art. 5).
+
+**Las reglas de la NBA.** El convenio colectivo solo permite a los clubes publicar información médica sobre el motivo por el que un jugador no juega (NBA and NBPA, 2023, art. XXII.4). De ahí sale el dato de las ausencias. También prohíbe usar los datos de los sensores en contratos y traspasos (art. XXII.13). Mi proyecto no usa sensores, pero aplico el mismo criterio al semáforo.
+
+**La ley sanitaria de Estados Unidos.** HIPAA obliga sobre todo a proveedores sanitarios y seguros médicos, no a las empresas en general (U.S. Department of Health and Human Services, no date). Como este proyecto solo usa datos públicos, no parece aplicable. Con datos del cuerpo médico del club habría que revisarlo.
+
+**Dónde tienen que estar los datos.** Streamlit Community Cloud aloja las aplicaciones en Estados Unidos y no permite cambiar la región (Streamlit, 2026). Lo acepto para esta demostración, que solo usa datos ya públicos. Con datos de un club elegiría una región de la UE, porque enviarlos fuera exige condiciones adicionales (art. 44).
+
+**Quién entra y qué se registra.** En local, el registro de la API guarda la dirección, la ruta y el código de respuesta, pero no el jugador consultado. En producción, cada persona tendría su usuario y quedaría constancia de quién consulta qué.
+
+## 9. Referencias
+
+European Parliament and Council (2016) *Regulation (EU) 2016/679 (General Data Protection Regulation)*. Available at: https://gdpr-info.eu/ (Accessed: 2 January 2027).
+
+Moore, E.A. (2026) *NBA Dataset: Box Scores and Stats (1947 - Today)*, version 515 [Dataset]. Kaggle. Available at: https://www.kaggle.com/datasets/eoinamoore/historical-nba-data-and-player-box-scores (Accessed: 14 October 2026).
+
+NBA and NBPA (2023) *Collective Bargaining Agreement*, Article XXII: Player Health and Wellness. Available at: https://atlhawksfanatic.github.io/NBA-CBA/player-health-and-wellness.html (Accessed: 2 January 2027).
+
+scikit-learn developers (2026) *Model persistence*. Available at: https://scikit-learn.org/stable/model_persistence.html (Accessed: 2 January 2027).
+
+Streamlit (2026) *Status and limitations of Community Cloud*. Available at: https://docs.streamlit.io/deploy/streamlit-community-cloud/status (Accessed: 2 January 2027).
+
+U.S. Department of Health and Human Services (no date) *Employers and health information in the workplace*. Available at: https://www.hhs.gov/guidance/document/employers-and-health-information-workplace (Accessed: 2 January 2027).
